@@ -1,140 +1,168 @@
-# Chess — C++20 / SFML
+# ♟️ Chess
 
-A clean, fully-featured two-player chess implementation in **C++20** using **SFML 2.5+**.
+A complete desktop Chess application built in **C++20** using **SFML**.
 
-![Chess Board](assets/screenshot.png)
+This project implements the full rules of chess, including legal move validation, check/checkmate detection, castling, en passant, pawn promotion, draw conditions, and a graphical user interface. The codebase is structured with a clear separation between game logic and rendering, making it easy to extend with features such as engine integration or online play.
+
+---
 
 ## Features
 
-- Full legal-move generation (pins, checks, discovered attacks)
-- Castling (kingside & queenside) with all edge-case rules
-- En passant
-- Pawn promotion with graphical picker dialog
-- Check, checkmate, stalemate detection
-- Threefold-repetition and 50-move-rule draws
-- Last-move highlight & legal-move dots overlay
-- King-in-check red flash
-- Sound effects (move / capture / check)
+### Core Chess Rules
+
+- Legal move generation for all pieces
+- Check and checkmate detection
+- Stalemate detection
+- Kingside and queenside castling
+- En passant captures
+- Pawn promotion with piece selection
+- Threefold repetition detection
+- Fifty-move rule detection
+
+### User Interface
+
+- Interactive graphical chessboard
+- Piece selection and move highlighting
+- Legal move indicators
+- Last move highlighting
+- Check warning visualization
 - Coordinate labels (a–h, 1–8)
-- Press **R** to restart at any time
+- Sound effects for moves, captures, and checks
+- Game restart functionality
 
-## Build
+---
 
-### Prerequisites
+## Screenshots
 
-| Tool | Version |
-|------|---------|
-| C++ compiler | GCC 10+, Clang 11+, or MSVC 2022 |
-| CMake | 3.16+ |
-| SFML | 2.5+ |
+### Main Board
 
-### Linux / macOS
+![Chess Board](assets/screenshot.png)
 
-```bash
-# Install SFML (Ubuntu/Debian)
-sudo apt install libsfml-dev
+---
 
-# Install SFML (macOS via Homebrew)
-brew install sfml
+## Tech Stack
 
-# Build
-mkdir build && cd build
-cmake .. -DCMAKE_BUILD_TYPE=Release
-make -j$(nproc)
+- **Language:** C++20
+- **Graphics & Audio:** SFML 2.5+
+- **Build System:** CMake
+- **Platform:** Linux, Windows
 
-# Run
-./bin/chess
-```
-
-### Windows (MSVC)
-
-```powershell
-mkdir build && cd build
-cmake .. -DSFML_DIR="C:/SFML/lib/cmake/SFML"
-cmake --build . --config Release
-.\bin\Release\chess.exe
-```
-
-### Windows (MinGW)
-
-```bash
-mkdir build && cd build
-cmake .. -G "MinGW Makefiles" -DSFML_DIR="C:/SFML/lib/cmake/SFML" -DCMAKE_BUILD_TYPE=Release
-mingw32-make -j4
-./bin/chess.exe
-```
-
-## Assets
-
-The game works without any external assets (falls back to geometric shapes for pieces). To enable high-quality piece sprites:
-
-1. Download any open-licence Chess piece PNG set (e.g. [Lichess pieces](https://github.com/lichess-org/lila/tree/master/public/piece))
-2. Rename/organise into `assets/pieces/`:
-
-```
-assets/pieces/
-├── wP.png  wN.png  wB.png  wR.png  wQ.png  wK.png
-└── bP.png  bN.png  bB.png  bR.png  bQ.png  bK.png
-```
-
-3. Optionally add OGG sound files to `assets/sounds/`:
-
-```
-assets/sounds/
-├── move.ogg
-├── capture.ogg
-└── check.ogg
-```
-
-4. Drop any TTF font into `assets/fonts/` (e.g. `OpenSans-Regular.ttf`).
+---
 
 ## Project Structure
 
-```
+```text
 chess/
-├── CMakeLists.txt
-├── README.md
-├── .gitignore
 ├── include/
-│   ├── Types.hpp       # Core types: Piece, Square, Move, enums
-│   ├── Board.hpp       # Board state + move generation interface
-│   ├── Renderer.hpp    # SFML rendering interface
-│   └── Game.hpp        # Game loop & event handling interface
+│   ├── Types.hpp
+│   ├── Board.hpp
+│   ├── Renderer.hpp
+│   └── Game.hpp
+│
 ├── src/
-│   ├── Board.cpp       # Full move generation & game logic
-│   ├── Renderer.cpp    # SFML board & UI rendering
-│   ├── Game.cpp        # Game controller
-│   └── main.cpp        # Entry point
-└── assets/
-    ├── pieces/         # PNG piece sprites (optional)
-    ├── sounds/         # OGG sound effects (optional)
-    └── fonts/          # TTF fonts (optional)
+│   ├── Board.cpp
+│   ├── Renderer.cpp
+│   ├── Game.cpp
+│   └── main.cpp
+│
+├── assets/
+│   ├── pieces/
+│   ├── sounds/
+│   └── fonts/
+│
+└── CMakeLists.txt
 ```
 
-## Architecture
+### Architecture
 
-| Layer | Responsibility |
-|-------|---------------|
-| `Types.hpp` | Plain data types — no logic, no SFML |
-| `Board` | Pure chess logic — move gen, make/unmake, status |
-| `Renderer` | SFML drawing only — zero chess logic |
-| `Game` | Wires board + renderer + events — thin controller |
+| Component  | Responsibility                           |
+| ---------- | ---------------------------------------- |
+| `Board`    | Chess rules, move generation, game state |
+| `Renderer` | Board and piece rendering using SFML     |
+| `Game`     | Input handling and game flow             |
+| `Types`    | Shared enums and data structures         |
 
-This layered design makes it trivial to later plug in a UCI engine backend in place of the human input layer.
+The game logic is isolated from rendering, allowing future integration with chess engines or alternative frontends.
 
-## Controls
+---
 
-| Input | Action |
-|-------|--------|
-| Left click | Select / move piece |
-| Escape | Deselect |
-| R | Restart game |
+## Build Instructions
 
-## Roadmap
+### Prerequisites
 
-- [ ] UCI engine integration (plug-and-play with Stockfish)
-- [ ] Move history panel (algebraic notation)
-- [ ] Drag-and-drop pieces
-- [ ] Timed game modes (clock)
-- [ ] FEN import/export dialog
-- [ ] NNUE evaluation display
+- CMake 3.16+
+- C++20 compatible compiler
+- SFML 2.5+
+
+### Fedora
+
+```bash
+sudo dnf install SFML-devel cmake gcc-c++
+
+cmake -B build
+cmake --build build
+
+./build/chess
+```
+
+### Ubuntu / Debian
+
+```bash
+sudo apt install libsfml-dev cmake g++
+
+cmake -B build
+cmake --build build
+
+./build/chess
+```
+
+### Windows
+
+Install SFML and configure `SFML_DIR` before running CMake.
+
+```bash
+cmake -B build
+cmake --build build --config Release
+```
+
+---
+
+## Challenges Solved
+
+Some of the more interesting implementation challenges included:
+
+- Detecting checks, pins, and discovered attacks
+- Validating legal moves while preserving king safety
+- Implementing castling restrictions correctly
+- Handling en passant edge cases
+- Tracking board history for threefold repetition
+- Maintaining game state for draw detection
+
+---
+
+## Future Improvements
+
+- Move history panel (algebraic notation)
+- Drag-and-drop piece movement
+- Chess clock and timed modes
+- FEN import/export
+- PGN support
+- Undo/redo functionality
+- UCI engine integration
+- Stockfish support
+- Online multiplayer
+
+---
+
+## What I Learned
+
+This project strengthened my understanding of:
+
+- Object-oriented design in C++
+- Event-driven application development
+- State management
+- Build systems with CMake
+- Separation of concerns and modular architecture
+- Implementing complex rule-based systems
+
+---
